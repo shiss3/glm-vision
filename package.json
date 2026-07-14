@@ -1,0 +1,25 @@
+{
+  "name": "kimi-vision-mcp",
+  "version": "1.0.0",
+  "description": "MCP server: 用 Kimi 视觉模型识别图片并返回文字描述，供不支持识图的模型（如 glm-5.2）调用",
+  "type": "module",
+  "bin": {
+    "kimi-vision-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "proxy": "node dist/proxy.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "@modelcontextprotocol/sdk": "^1.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

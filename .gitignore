@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tasks.db
+tasks.db-wal
+tasks.db-shm
+.claude/settings.local.json
+_*.mjs
+_*.png
+*.log
