@@ -1,15 +1,15 @@
-# kimi-vision-mcp
+# glm-vision-mcp
 
 给不支持视觉的主力模型（如 `glm-5.2`）增加识图能力。两部分：
 
-- **MCP server**（`describe_image`）：模型主动调用，把图片交给视觉模型（`doubao-seed-2.0-pro`）识图返回文字。
+- **MCP server**（`describe_image`）：模型主动调用，把图片交给视觉模型（`kimi-k2.7`）识图返回文字。
 - **反向代理**：兜底用户**手动粘贴**的图片--hook 拦不住的盲区。在 Claude Code 与方舟网关之间插一层，把请求体里所有 `type:"image"` 块调视觉模型识图后换成 `type:"text"`，glm 永远只收 text，不报错。
 
 ## 原理
 
-复用 Claude Code 已配置的 Anthropic 兼容网关（火山方舟 AgentPlan，1:1 兼容 `/v1/messages`）：
+复用 Claude Code 已配置的 Anthropic 兼容网关（如火山方舟 AgentPlan，1:1 兼容 `/v1/messages`）：
 
-- 视觉模型：`doubao-seed-2.0-pro`（plan 内**唯一**真视觉模型；`kimi-k2.7-code`/`glm-5.2`/`DeepSeek-V4-Pro` 均不支持视觉）
+- 视觉模型：`doubao-seed-2.0-pro`（plan 内**唯一**真视觉模型；`glm-5.2`/`DeepSeek-V4-Pro` 均不支持视觉）
 - MCP server 作为 Claude Code 子进程，自动继承 settings.json 的 env
 
 ## 关键配置清单
@@ -18,7 +18,7 @@
 
 | 配置点 | 文件 | 关键项 |
 |---|---|---|
-| CC + MCP 运行 env | `~/.claude/settings.json` 的 `env` | `ANTHROPIC_BASE_URL`(=代理地址), `UPSTREAM_BASE_URL`(=方舟地址), `ANTHROPIC_AUTH_TOKEN`, 模型映射 |
+| CC + MCP 运行 env | `~/.claude/settings.json` 的 `env` | `ANTHROPIC_BASE_URL`(=代理地址), `UPSTREAM_BASE_URL`(=网关地址), `ANTHROPIC_AUTH_TOKEN`, 模型映射 |
 | 图片拦截 hook | `~/.claude/settings.json` 的 `hooks.PreToolUse` | `pre-tool-use.cjs` 绝对路径 |
 | MCP server | `~/.claude.json` 的 `mcpServers.kimi-vision` | `args`(=`dist/index.js` 绝对路径), `env.KIMI_VISION_MODEL`(=`doubao-seed-2.0-pro`) |
 | 反向代理 | 独立终端启动命令 | env: `UPSTREAM_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `KIMI_VISION_MODEL` |
@@ -79,9 +79,8 @@ npm run build
     "ANTHROPIC_BASE_URL": "http://127.0.0.1:8788",
     "UPSTREAM_BASE_URL": "https://ark.cn-beijing.volces.com/api/plan",
     "ANTHROPIC_AUTH_TOKEN": "ark-...",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5.2",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "kimi-k2.7-code",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "DeepSeek-V4-Pro"
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-5.2"
   },
   "hooks": {
     "PreToolUse": [
